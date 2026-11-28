@@ -165,6 +165,23 @@ Tippe in der Liederliste auf **＋ Eigene Noten** und wähle ein PDF, ein Foto d
 | Morgen kommt der Weihnachtsmann | Volksweise, Text Hoffmann von Fallersleben (1835) | Weihnachten, Einsteiger |
 | Jingle Bells | J. L. Pierpont (1857) | Weihnachten |
 | We Wish You a Merry Christmas | traditionell (England) | Weihnachten |
+| Alle Vögel sind schon da | Volksweise, Text Hoffmann von Fallersleben (1835) | Volkslieder, Einsteiger |
+| Kuckuck, Kuckuck, ruft's aus dem Wald | Volksweise, Text Hoffmann von Fallersleben (1835) | Volkslieder, Einsteiger |
+| Fuchs, du hast die Gans gestohlen | Volksweise, Text E. Anschütz (1824) | Volkslieder, Einsteiger |
+| Kommt ein Vogel geflogen | Volkslied | Volkslieder, Einsteiger |
+| Weißt du, wie viel Sternlein stehen | Volksweise, Text W. Hey (1837) | Volkslieder |
+| Die Gedanken sind frei | Volkslied (um 1800) | Volkslieder |
+| Der Mai ist gekommen | J. W. Lyra (1842), Text E. Geibel | Volkslieder |
+| Es tönen die Lieder | Kanon, Volksweise | Volkslieder |
+| Guten Abend, gut' Nacht | J. Brahms (1868), Text Des Knaben Wunderhorn | Klassik, Volkslieder |
+| Alle Jahre wieder | F. Silcher (1842), Text W. Hey (1837) | Weihnachten, Einsteiger |
+| Ihr Kinderlein, kommet | J. A. P. Schulz (1794), Text Chr. von Schmid | Weihnachten |
+| O du fröhliche | Sizilianische Volksweise, Text J. D. Falk (1816) | Weihnachten |
+| Kling, Glöckchen, klingelingeling | Volksweise, Text K. Enslin (1854) | Weihnachten |
+| Leise rieselt der Schnee | Text E. Ebel (1895), Volksweise | Weihnachten |
+| Lasst uns froh und munter sein | Volksweise | Weihnachten, Einsteiger |
+
+Die Melodien der zuletzt ergänzten Lieder wurden mit den Notenbeispielen der jeweiligen deutschen Wikipedia-Artikel abgeglichen und für die drei Instrumente in eine passende Tonart (F-, B- oder Es-Dur) gesetzt.
 
 ---
 
