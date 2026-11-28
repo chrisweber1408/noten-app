@@ -35,6 +35,8 @@ const INSTRUMENTE = {
 
 // Notengrößen (abcjs-Skalierung) und passender Zoom für PDF/Fotos
 const GROESSEN = [1.1, 1.35, 1.6, 1.85, 2.1, 2.4, 2.8];
+// Zeilenumbruch-Varianten: null = wie in der Notendatei, Zahlen = abcjs bricht selbst um (größer = luftiger)
+const UMBRUECHE = [null, 1.0, 1.4, 1.7, 2.2];
 const MIN_SKALA = 1.05;   // kleiner wird beim automatischen Einpassen nie verkleinert (≈ Größe gedruckter Noten)
 const BILD_ZOOM = [0.6, 0.7, 0.85, 1, 1.2, 1.45, 1.75];
 const TEMPO_MIN = 40, TEMPO_MAX = 150, TEMPO_SCHRITT = 10;
@@ -533,17 +535,23 @@ function zeichneAbc() {
   const groesste = GROESSEN[einst.groesse];
   const kleinste = Math.min(groesste, MIN_SKALA);
   let bester = null;
+  // Erst schauen, wie viele Seiten selbst bei Mindestgröße nötig sind. Lange
+  // Stücke (z. B. mit Strophe und Refrain) dürfen dann diese Seitenzahl nutzen
+  // und bekommen dafür größere Noten.
+  let zielSeiten = 1;
+  const proben = UMBRUECHE.map((d) => rendereAbc(ziel, abc, inst, breite, kleinste, d)).filter((v) => !v.kollision);
+  if (proben.length) zielSeiten = Math.min(...proben.map((v) => zaehleSeiten(v.masse, hoehe)));
   // Große Schritte oben, feine Schritte kurz vor der Mindestgröße
   const stufen = [];
   for (let s = groesste; s > 1.25; s -= 0.1) stufen.push(s);
   for (const s of [1.25, 1.2, 1.15, 1.1, 1.05]) if (s <= groesste && s >= kleinste - 0.001) stufen.push(s);
   suche: for (const scale of stufen) {
-    for (const dichte of [null, 1.0, 1.4, 1.7, 2.2]) {
+    for (const dichte of UMBRUECHE) {
       const versuch = rendereAbc(ziel, abc, inst, breite, scale, dichte);
       if (versuch.kollision) continue;
       versuch.anzahl = zaehleSeiten(versuch.masse, hoehe);
       if (!bester || versuch.anzahl < bester.anzahl) bester = versuch;
-      if (versuch.anzahl === 1) break suche;
+      if (versuch.anzahl <= zielSeiten) break suche;
     }
   }
   if (!bester) bester = rendereAbc(ziel, abc, inst, breite, kleinste, 2.2);
