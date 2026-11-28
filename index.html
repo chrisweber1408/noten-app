@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Notenständer</title>
+  <meta name="description" content="Digitaler Notenständer für Posaune, Klarinette und Keyboard">
+  <meta name="theme-color" content="#1f4e79">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Noten">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- abcjs: Notensatz, Transposition und Abspielen (feste Version) -->
+  <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
+</head>
+<body>
+
+  <!-- ============ LIEDERLISTE ============ -->
+  <section id="liste" class="ansicht">
+    <header class="kopf">
+      <h1>🎵 Mein Notenständer</h1>
+      <div class="instrumente" role="radiogroup" aria-label="Instrument wählen">
+        <button class="instrument" data-instrument="posaune" role="radio">🎺<span>Posaune</span></button>
+        <button class="instrument" data-instrument="klarinette" role="radio">🎷<span>Klarinette</span></button>
+        <button class="instrument" data-instrument="keyboard" role="radio">🎹<span>Keyboard</span></button>
+      </div>
+    </header>
+
+    <div class="suchzeile">
+      <input id="suche" type="search" placeholder="🔍 Lied suchen …" autocomplete="off" aria-label="Lied suchen">
+      <button id="import-knopf" class="knopf zweitrangig">＋ Eigene Noten</button>
+      <input id="import-datei" type="file" accept="application/pdf,image/*,.abc,text/plain" hidden>
+    </div>
+
+    <nav id="kategorien" class="kategorien" aria-label="Kategorien"></nav>
+
+    <main id="liederliste" class="liederliste" aria-live="polite"></main>
+    <p id="leer" class="leer" hidden></p>
+  </section>
+
+  <!-- ============ NOTENANSICHT ============ -->
+  <section id="ansicht" class="ansicht" hidden>
+    <header class="leiste oben">
+      <button id="zurueck" class="knopf">‹ Liste</button>
+      <div class="titelblock">
+        <h2 id="ansicht-titel"></h2>
+        <div id="ansicht-info"></div>
+      </div>
+      <button id="ansicht-instrument" class="knopf zweitrangig" title="Instrument wechseln"></button>
+      <button id="akkorde-knopf" class="knopf zweitrangig" title="Akkordsymbole ein/aus">Akkorde</button>
+      <div class="gruppe" aria-label="Notengröße">
+        <button id="kleiner" class="knopf zweitrangig" title="Noten kleiner">A−</button>
+        <button id="groesser" class="knopf zweitrangig" title="Noten größer">A+</button>
+      </div>
+      <button id="fav-ansicht" class="knopf stern" title="Favorit">☆</button>
+    </header>
+
+    <div id="noten-rahmen">
+      <div id="noten" class="noten"></div>
+      <button id="blatt-zurueck" class="blaettern links" aria-label="Vorherige Seite"><span>‹</span></button>
+      <button id="blatt-vor" class="blaettern rechts" aria-label="Nächste Seite"><span>›</span></button>
+      <div id="lade-hinweis" class="lade-hinweis" hidden>Noten werden geladen …</div>
+    </div>
+
+    <footer class="leiste unten">
+      <button id="abspielen" class="knopf haupt">▶ Anhören</button>
+      <div class="tempo" aria-label="Tempo">
+        <button id="langsamer" class="knopf zweitrangig" title="Langsamer">−</button>
+        <span id="tempo-anzeige">Tempo 100 %</span>
+        <button id="schneller" class="knopf zweitrangig" title="Schneller">+</button>
+      </div>
+      <div id="seiten-anzeige" class="seiten-anzeige"></div>
+    </footer>
+  </section>
+
+  <!-- Instrument-Auswahl in der Notenansicht -->
+  <dialog id="instrument-dialog">
+    <h3>Welches Instrument spielst du?</h3>
+    <div class="instrumente gross">
+      <button class="instrument" data-instrument="posaune">🎺<span>Posaune</span></button>
+      <button class="instrument" data-instrument="klarinette">🎷<span>Klarinette</span></button>
+      <button class="instrument" data-instrument="keyboard">🎹<span>Keyboard</span></button>
+    </div>
+    <button class="knopf zweitrangig schliessen" data-schliessen>Abbrechen</button>
+  </dialog>
+
+  <!-- Unsichtbarer Bereich für die klingende Fassung (Abspielen) -->
+  <div id="audio-quelle" aria-hidden="true"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

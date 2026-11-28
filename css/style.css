@@ -1,0 +1,305 @@
+/* Notenständer – ruhiges, kontrastreiches Design für Tablets */
+:root {
+  --papier: #fbf8f1;
+  --weiss: #ffffff;
+  --text: #1c1c1c;
+  --text-leise: #555049;
+  --akzent: #1f4e79;
+  --akzent-hell: #e3ecf5;
+  --linie: #d9d2c3;
+  --stern: #c98a00;
+  --aktiv-note: #c0392b;
+  --radius: 14px;
+  --knopf-hoehe: 60px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--papier);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 21px;
+  line-height: 1.35;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] { display: none !important; }
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* ---------- Knöpfe ---------- */
+.knopf {
+  min-height: var(--knopf-hoehe);
+  min-width: var(--knopf-hoehe);
+  padding: 0 20px;
+  border-radius: var(--radius);
+  border: 2px solid var(--akzent);
+  background: var(--akzent);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.knopf.zweitrangig {
+  background: var(--weiss);
+  color: var(--akzent);
+}
+.knopf.haupt { font-size: 1.1em; padding: 0 28px; }
+.knopf:active { transform: translateY(1px); }
+.knopf:focus-visible, .instrument:focus-visible, .karte:focus-visible {
+  outline: 4px solid #f0b400;
+  outline-offset: 2px;
+}
+.knopf.stern {
+  background: var(--weiss);
+  color: var(--stern);
+  border-color: var(--stern);
+  font-size: 1.5em;
+  padding: 0;
+}
+.knopf.stern.an { background: #fff4d6; }
+
+/* ---------- Liederliste ---------- */
+#liste {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 16px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left));
+}
+
+.kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.kopf h1 { margin: 0; font-size: 1.6em; color: var(--akzent); }
+
+.instrumente { display: flex; gap: 10px; }
+.instrument {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 0 20px;
+  font-size: 1.15em;
+  border-radius: var(--radius);
+  border: 2px solid var(--linie);
+  background: var(--weiss);
+}
+.instrument span { font-size: 0.95em; font-weight: 600; }
+.instrument.gewaehlt {
+  border-color: var(--akzent);
+  background: var(--akzent);
+  color: #fff;
+}
+
+.suchzeile { display: flex; gap: 12px; margin-bottom: 14px; }
+#suche {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--knopf-hoehe);
+  padding: 0 18px;
+  font: inherit;
+  font-size: 1.05em;
+  border: 2px solid var(--linie);
+  border-radius: var(--radius);
+  background: var(--weiss);
+  color: var(--text);
+}
+#suche:focus { outline: none; border-color: var(--akzent); }
+
+.kategorien { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.kategorie {
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 2px solid var(--linie);
+  background: var(--weiss);
+  font-weight: 600;
+}
+.kategorie.gewaehlt { background: var(--akzent-hell); border-color: var(--akzent); color: var(--akzent); }
+
+.liederliste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 14px;
+}
+.lied {
+  display: flex;
+  align-items: stretch;
+  background: var(--weiss);
+  border: 2px solid var(--linie);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.karte {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 16px 18px;
+  min-height: 92px;
+}
+.karte .titel { display: block; font-size: 1.1em; font-weight: 700; }
+.karte .info { display: block; color: var(--text-leise); font-size: 0.85em; margin-top: 4px; }
+.lied .stern-klein, .lied .loeschen {
+  width: 76px;
+  border: 0;
+  border-left: 2px solid var(--linie);
+  background: transparent;
+  font-size: 1.6em;
+  color: var(--stern);
+}
+.lied .loeschen { font-size: 1.3em; color: #8a2b1e; }
+.leer { text-align: center; color: var(--text-leise); font-size: 1.1em; margin-top: 40px; }
+
+/* ---------- Notenansicht ---------- */
+#ansicht {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--weiss);
+}
+
+.leiste {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  background: var(--papier);
+  flex: 0 0 auto;
+}
+.leiste.oben { border-bottom: 2px solid var(--linie); padding-top: max(8px, env(safe-area-inset-top)); }
+.leiste.unten { border-top: 2px solid var(--linie); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+
+.titelblock { flex: 1; min-width: 0; }
+.titelblock h2 {
+  margin: 0;
+  font-size: 1.15em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ansicht-info {
+  color: var(--text-leise);
+  font-size: 0.8em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gruppe { display: flex; gap: 6px; }
+#akkorde-knopf.an { background: var(--akzent-hell); }
+
+#noten-rahmen {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.noten {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 8px 0;
+}
+.noten .seite { display: flex; flex-direction: column; align-items: center; }
+.noten svg { display: block; }
+.noten img, .noten canvas {
+  display: block;
+  margin: 0 auto 12px;
+  max-width: none;
+  box-shadow: 0 0 0 1px var(--linie);
+}
+
+/* Aktuell gespielte Note hervorheben */
+.noten .aktiv, .noten .aktiv path { fill: var(--aktiv-note); }
+
+/* Tippzonen zum Umblättern am linken/rechten Rand */
+.blaettern {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28%;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  color: var(--akzent);
+}
+.blaettern.links { left: 0; justify-content: flex-start; }
+.blaettern.rechts { right: 0; justify-content: flex-end; }
+.blaettern span {
+  font-size: 56px;
+  line-height: 1;
+  width: 44px;
+  padding: 18px 0;
+  text-align: center;
+  background: rgba(31, 78, 121, 0.08);
+  border-radius: 12px;
+  opacity: 0.8;
+}
+.blaettern:disabled span { visibility: hidden; }
+.blaettern:active span { background: rgba(31, 78, 121, 0.25); }
+
+.lade-hinweis {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2em;
+  color: var(--text-leise);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.tempo { display: flex; align-items: center; gap: 8px; }
+#tempo-anzeige { min-width: 7.5em; text-align: center; font-weight: 600; }
+.seiten-anzeige { margin-left: auto; font-weight: 600; font-size: 1.05em; color: var(--text-leise); }
+
+#audio-quelle { position: absolute; left: -10000px; top: 0; width: 800px; visibility: hidden; }
+
+/* ---------- Dialog ---------- */
+dialog {
+  border: 0;
+  border-radius: 20px;
+  padding: 28px;
+  max-width: 92vw;
+  background: var(--weiss);
+  color: var(--text);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog h3 { margin: 0 0 20px; font-size: 1.3em; }
+.instrumente.gross { flex-wrap: wrap; }
+.instrumente.gross .instrument { min-height: 84px; font-size: 1.35em; padding: 0 28px; }
+dialog .schliessen { margin-top: 22px; width: 100%; }
+
+/* ---------- Schmale Bildschirme (Hochformat / Handy) ---------- */
+@media (max-width: 900px) {
+  html, body { font-size: 18px; }
+  .kopf { flex-direction: column; align-items: stretch; }
+  .instrumente { justify-content: stretch; }
+  .instrumente .instrument { flex: 1; justify-content: center; padding: 0 8px; }
+  .leiste { flex-wrap: wrap; }
+  .titelblock { order: -1; flex-basis: calc(100% - 140px); }
+  .tempo { flex: 1; }
+}
+@media (max-width: 520px) {
+  .instrument span { display: none; }
+  .instrumente.gross .instrument span { display: inline; }
+  .suchzeile { flex-direction: column; }
+  .liederliste { grid-template-columns: 1fr; }
+}

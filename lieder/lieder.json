@@ -1,0 +1,16 @@
+{
+  "kategorien": ["Weihnachten", "Volkslieder", "Klassik", "Einsteiger"],
+  "lieder": [
+    { "datei": "alle-meine-entchen.abc", "titel": "Alle meine Entchen", "info": "Kinderlied", "kategorien": ["Volkslieder", "Einsteiger"] },
+    { "datei": "haenschen-klein.abc", "titel": "Hänschen klein", "info": "Kinderlied", "kategorien": ["Volkslieder", "Einsteiger"] },
+    { "datei": "bruder-jakob.abc", "titel": "Bruder Jakob", "info": "Kanon", "kategorien": ["Volkslieder", "Einsteiger"] },
+    { "datei": "amazing-grace.abc", "titel": "Amazing Grace", "info": "Traditionell (USA), englischer Text", "kategorien": ["Volkslieder"] },
+    { "datei": "ode-an-die-freude.abc", "titel": "Ode an die Freude", "info": "Ludwig van Beethoven", "kategorien": ["Klassik", "Einsteiger"], "stichworte": "Freude schöner Götterfunken 9. Sinfonie" },
+    { "datei": "menuett-in-g.abc", "titel": "Menuett in G-Dur", "info": "Christian Petzold (früher J. S. Bach zugeschrieben)", "kategorien": ["Klassik"], "stichworte": "Bach Notenbüchlein Anna Magdalena" },
+    { "datei": "stille-nacht.abc", "titel": "Stille Nacht, heilige Nacht", "info": "Franz Xaver Gruber", "kategorien": ["Weihnachten"] },
+    { "datei": "o-tannenbaum.abc", "titel": "O Tannenbaum", "info": "Volksweise", "kategorien": ["Weihnachten"] },
+    { "datei": "morgen-kommt-der-weihnachtsmann.abc", "titel": "Morgen kommt der Weihnachtsmann", "info": "Volksweise", "kategorien": ["Weihnachten", "Einsteiger"] },
+    { "datei": "jingle-bells.abc", "titel": "Jingle Bells", "info": "James Lord Pierpont, englischer Text", "kategorien": ["Weihnachten"] },
+    { "datei": "we-wish-you-a-merry-christmas.abc", "titel": "We Wish You a Merry Christmas", "info": "Traditionell (England), englischer Text", "kategorien": ["Weihnachten"] }
+  ]
+}
