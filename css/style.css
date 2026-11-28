@@ -415,9 +415,14 @@ dialog .schliessen { margin-top: 22px; width: 100%; border-radius: 999px; }
 
 /* ---------- Mittlere Breiten (Tablet quer): Leiste kompakter ---------- */
 @media (max-width: 1200px) {
-  .leiste .knopf { padding: 0 14px; }
-  .leiste .knopf.haupt { padding: 0 20px; }
+  .leiste { gap: 6px; }
+  .leiste .knopf { padding: 0 12px; min-height: 52px; min-width: 52px; }
+  .leiste .knopf.haupt { padding: 0 18px; }
+  .leiste .knopf.stern { font-size: 1.3em; }
   .leiste .lang { display: none; }
+  .titelblock { min-width: 110px; }
+  .tempo .knopf { min-width: 48px; }
+  #tempo-anzeige { min-width: 3em; }
 }
 
 /* ---------- Schmale Bildschirme (Hochformat / Handy) ---------- */

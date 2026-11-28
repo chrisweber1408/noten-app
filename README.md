@@ -10,6 +10,7 @@ Ein digitaler Notenständer für das Tablet: Lied auswählen, Tablet auf den Not
 - Große Noten, **jedes Lied passt auf eine Bildschirmseite**: Die App wählt automatisch die größte Notengröße, bei der das ganze Lied auf den Bildschirm passt und sich kein Liedtext überlappt. Mit **A−** / **A+** stellst du die Höchstgröße ein. Nur sehr lange Stücke oder das Tablet im Hochformat brauchen manchmal eine zweite Seite.
 - **Umblättern** durch Tippen auf den rechten oder linken Bildschirmrand, durch Wischen oder mit einem Bluetooth-Blätterpedal
 - **Anhören** im Klang des gewählten Instruments, Tempo einstellbar; die gespielte Note wird rot markiert und die Seite blättert automatisch um
+- **Alle Strophen**: Unter den Noten steht immer eine Strophe; mit dem Knopf **„Strophe 1/3“** schaltet man zur nächsten
 - **Eigene Noten** als PDF oder Foto importieren (oder als ABC-Datei)
 - Der Bildschirm bleibt an, solange ein Lied geöffnet ist
 - Funktioniert nach dem ersten Öffnen auch ohne Internet und lässt sich wie eine App auf den Startbildschirm legen
@@ -111,6 +112,14 @@ Zum Liedtext:
 - Die Silben werden mit `-` getrennt: `Al-le mei-ne`.
 - Ein `_` mit Leerzeichen davor verlängert die vorige Silbe über eine weitere Note: `Ruh! _`.
 - Schreibe nach **jeder** Notenzeile eine eigene `w:`-Zeile.
+- **Mehrere Strophen:** Schreibe unter eine Notenzeile mehrere `w:`-Zeilen direkt untereinander – die erste für Strophe 1, die zweite für Strophe 2 usw. In der App erscheint dann der Knopf **„Strophe 1/3“**, mit dem man weiterschaltet. Steht unter einer Notenzeile nur eine `w:`-Zeile (z. B. ein Refrain), gilt sie für alle Strophen. Beispiel:
+
+```
+"F"c c "C7"B B | "F"A c/A/ "C7"G2 |
+w: Welch ein Sin-gen, Mu-si-_ziern,
+w: Am-sel, Dros-sel, Fink und _ Star
+w: Wir auch wol-len lus-tig _ sein,
+```
 
 Schreibe alle Lieder in **klingender Tonhöhe** im Violinschlüssel (so, wie es das Keyboard spielt). Posaune und Klarinette rechnet die App selbst um. Gut geeignete Tonarten für alle drei Instrumente sind F-Dur, B-Dur und Es-Dur.
 

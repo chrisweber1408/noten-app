@@ -315,11 +315,13 @@ let aktSeite = 0;
 let seitenZahl = 1;
 let modus = 'abc';        // 'abc' oder 'blaettern' (PDF/Foto)
 let zeichenNr = 0;        // bricht veraltete Zeichenvorgänge ab
+let strophe = 1;          // angezeigte Strophe des geöffneten Liedes
 const notenEl = () => $('#noten');
 
 async function oeffneLied(lied, ausVerlauf = false) {
   stoppeWiedergabe();
   aktuell = lied;
+  strophe = 1;
   $('#liste').hidden = true;
   $('#ansicht').hidden = false;
   $('#ansicht-titel').textContent = lied.titel;
@@ -340,6 +342,8 @@ async function oeffneLied(lied, ausVerlauf = false) {
     }
   }
   if (aktuell !== lied) return;
+  lied.strophen = lied.abc ? zaehleStrophen(lied.abc) : 1;
+  aktualisiereKopfzeile();
   await zeichneNoten();
 }
 
@@ -368,7 +372,11 @@ function aktualisiereKopfzeile() {
   const akk = $('#akkorde-knopf');
   akk.hidden = !(istAbc && inst.akkordeMoeglich);
   akk.classList.toggle('an', !!einst.akkorde);
-  akk.textContent = einst.akkorde ? 'Akkorde ✓' : 'Akkorde';
+  akk.textContent = 'Akkorde';   // an/aus zeigt die Farbe des Knopfs
+  akk.setAttribute('aria-pressed', einst.akkorde ? 'true' : 'false');
+  const str = $('#strophe-knopf');
+  str.hidden = !(istAbc && aktuell.strophen > 1);
+  str.textContent = `Strophe ${strophe}/${aktuell.strophen || 1}`;
   $('#abspielen').hidden = !istAbc;
   $('.tempo').hidden = !istAbc;
   $('#tempo-anzeige').textContent = `${einst.tempo} %`;
@@ -381,10 +389,34 @@ function aktualisiereKopfzeile() {
   $('#groesser').disabled = einst.groesse >= GROESSEN.length - 1;
 }
 
+/* Strophen: In den ABC-Dateien stehen unter einer Notenzeile mehrere w:-Zeilen
+ * untereinander – die 1. für Strophe 1, die 2. für Strophe 2 usw. Angezeigt wird
+ * immer nur eine Strophe (passt so auf eine Seite). Steht unter einer Zeile nur
+ * eine w:-Zeile (z. B. ein Refrain), gilt sie für alle Strophen. */
+function waehleStrophe(zeilen, strophe) {
+  const aus = [];
+  for (let i = 0; i < zeilen.length; i++) {
+    if (!/^w:/.test(zeilen[i])) { aus.push(zeilen[i]); continue; }
+    const block = [];
+    while (i < zeilen.length && /^w:/.test(zeilen[i])) block.push(zeilen[i++]);
+    i--;
+    aus.push(block[Math.min(strophe, block.length) - 1]);
+  }
+  return aus;
+}
+
+function zaehleStrophen(abc) {
+  let max = 1, n = 0;
+  for (const z of abc.split(/\r?\n/)) {
+    if (/^w:/.test(z)) { n++; max = Math.max(max, n); } else n = 0;
+  }
+  return max;
+}
+
 /** Bereitet den ABC-Text für Anzeige bzw. Klang vor. */
-function bereiteAbc(abc, { bass = false, akkorde = true, tempo = 100, ohneKopf = false } = {}) {
+function bereiteAbc(abc, { bass = false, akkorde = true, tempo = 100, ohneKopf = false, strophe = 1 } = {}) {
   const faktor = tempo / 100;
-  const zeilen = abc.replace(/\r/g, '').split('\n');
+  const zeilen = waehleStrophe(abc.replace(/\r/g, '').split('\n'), strophe);
   const aus = [];
   let imKopf = true;
   let tempoGesetzt = false;
@@ -523,7 +555,8 @@ function zeichneAbc() {
     bass: inst.bassschluessel,
     akkorde: !!(inst.akkordeMoeglich && einst.akkorde),
     tempo: einst.tempo,
-    ohneKopf: true
+    ohneKopf: true,
+    strophe
   });
 
   // Automatisch einpassen: mit der eingestellten Größe beginnen und so lange
@@ -780,6 +813,12 @@ function verbindeEreignisse() {
   $('#kleiner').addEventListener('click', () => { if (einst.groesse > 0) { einst.groesse--; speichereEinstellungen(); neuZeichnen(); } });
   $('#groesser').addEventListener('click', () => { if (einst.groesse < GROESSEN.length - 1) { einst.groesse++; speichereEinstellungen(); neuZeichnen(); } });
   $('#akkorde-knopf').addEventListener('click', () => { einst.akkorde = !einst.akkorde; speichereEinstellungen(); neuZeichnen(); });
+  // Strophe weiterschalten (nach der letzten wieder zur ersten)
+  $('#strophe-knopf').addEventListener('click', () => {
+    if (!aktuell || !(aktuell.strophen > 1)) return;
+    strophe = strophe % aktuell.strophen + 1;
+    neuZeichnen();
+  });
 
   const dialog = $('#instrument-dialog');
   $('#ansicht-instrument').addEventListener('click', () => {
