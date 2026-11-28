@@ -50,6 +50,13 @@
         <h2 id="ansicht-titel"></h2>
         <div id="ansicht-info"></div>
       </div>
+      <!-- Alles in einer Leiste, damit möglichst viel Platz für die Noten bleibt -->
+      <button id="abspielen" class="knopf haupt">▶ Anhören</button>
+      <div class="tempo" aria-label="Tempo">
+        <button id="langsamer" class="knopf zweitrangig" title="Langsamer">−</button>
+        <span id="tempo-anzeige" title="Tempo">100 %</span>
+        <button id="schneller" class="knopf zweitrangig" title="Schneller">+</button>
+      </div>
       <button id="ansicht-instrument" class="knopf zweitrangig" title="Instrument wechseln"></button>
       <button id="akkorde-knopf" class="knopf zweitrangig" title="Akkordsymbole ein/aus">Akkorde</button>
       <div class="gruppe" aria-label="Notengröße">
@@ -63,18 +70,9 @@
       <div id="noten" class="noten"></div>
       <button id="blatt-zurueck" class="blaettern links" aria-label="Vorherige Seite"><span>‹</span></button>
       <button id="blatt-vor" class="blaettern rechts" aria-label="Nächste Seite"><span>›</span></button>
+      <div id="seiten-anzeige" class="seiten-anzeige"></div>
       <div id="lade-hinweis" class="lade-hinweis" hidden>Noten werden geladen …</div>
     </div>
-
-    <footer class="leiste unten">
-      <button id="abspielen" class="knopf haupt">▶ Anhören</button>
-      <div class="tempo" aria-label="Tempo">
-        <button id="langsamer" class="knopf zweitrangig" title="Langsamer">−</button>
-        <span id="tempo-anzeige">Tempo 100 %</span>
-        <button id="schneller" class="knopf zweitrangig" title="Schneller">+</button>
-      </div>
-      <div id="seiten-anzeige" class="seiten-anzeige"></div>
-    </footer>
   </section>
 
   <!-- Instrument-Auswahl in der Notenansicht -->

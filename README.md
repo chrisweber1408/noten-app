@@ -7,7 +7,7 @@ Ein digitaler Notenständer für das Tablet: Lied auswählen, Tablet auf den Not
   - **Klarinette in B:** Violinschlüssel, einen Ganzton höher notiert
   - **Keyboard:** Violinschlüssel, klingende Tonhöhe, wahlweise mit Akkordsymbolen
 - Liederliste mit Suche und Kategorien (Weihnachten, Volkslieder, Klassik, Einsteiger), Favoriten (★)
-- Große Noten, Größe mit **A−** / **A+** einstellbar
+- Große Noten, **jedes Lied passt auf eine Bildschirmseite**: Die App wählt automatisch die größte Notengröße, bei der das ganze Lied auf den Bildschirm passt und sich kein Liedtext überlappt. Mit **A−** / **A+** stellst du die Höchstgröße ein. Nur sehr lange Stücke oder das Tablet im Hochformat brauchen manchmal eine zweite Seite.
 - **Umblättern** durch Tippen auf den rechten oder linken Bildschirmrand, durch Wischen oder mit einem Bluetooth-Blätterpedal
 - **Anhören** im Klang des gewählten Instruments, Tempo einstellbar; die gespielte Note wird rot markiert und die Seite blättert automatisch um
 - **Eigene Noten** als PDF oder Foto importieren (oder als ABC-Datei)

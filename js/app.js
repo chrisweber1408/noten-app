@@ -35,6 +35,7 @@ const INSTRUMENTE = {
 
 // Notengrößen (abcjs-Skalierung) und passender Zoom für PDF/Fotos
 const GROESSEN = [1.1, 1.35, 1.6, 1.85, 2.1, 2.4, 2.8];
+const MIN_SKALA = 1.05;   // kleiner wird beim automatischen Einpassen nie verkleinert (≈ Größe gedruckter Noten)
 const BILD_ZOOM = [0.6, 0.7, 0.85, 1, 1.2, 1.45, 1.75];
 const TEMPO_MIN = 40, TEMPO_MAX = 150, TEMPO_SCHRITT = 10;
 
@@ -59,7 +60,7 @@ function speichereJson(schluessel, wert) {
 }
 
 const einst = Object.assign(
-  { instrument: 'keyboard', groesse: 2, tempo: 100, akkorde: true, kategorie: KATEGORIE_ALLE },
+  { instrument: 'keyboard', groesse: 3, tempo: 100, akkorde: true, kategorie: KATEGORIE_ALLE },
   ladeJson(SPEICHER, {})
 );
 if (!INSTRUMENTE[einst.instrument]) einst.instrument = 'keyboard';
@@ -343,7 +344,7 @@ function aktualisiereKopfzeile() {
   $('#ansicht-info').textContent = istAbc
     ? [aktuell.info, inst.hinweis].filter(Boolean).join(' · ')
     : (aktuell.info || '') + ' · eigene Noten (ohne Umrechnung)';
-  $('#ansicht-instrument').innerHTML = inst.icon + ' ' + inst.name;   // feste Werte aus INSTRUMENTE
+  $('#ansicht-instrument').innerHTML = inst.icon + '<span class="lang"> ' + inst.name + '</span>';   // feste Werte aus INSTRUMENTE
   $('#ansicht-instrument').hidden = !istAbc;
   const akk = $('#akkorde-knopf');
   akk.hidden = !(istAbc && inst.akkordeMoeglich);
@@ -351,7 +352,7 @@ function aktualisiereKopfzeile() {
   akk.textContent = einst.akkorde ? 'Akkorde ✓' : 'Akkorde';
   $('#abspielen').hidden = !istAbc;
   $('.tempo').hidden = !istAbc;
-  $('#tempo-anzeige').textContent = `Tempo ${einst.tempo} %`;
+  $('#tempo-anzeige').textContent = `${einst.tempo} %`;
   const fav = favoriten.has(aktuell.id);
   const stern = $('#fav-ansicht');
   stern.textContent = fav ? '★' : '☆';
@@ -370,20 +371,23 @@ function bereiteAbc(abc, { bass = false, akkorde = true, tempo = 100, ohneKopf =
   let tempoGesetzt = false;
   for (let z of zeilen) {
     if (imKopf) {
-      if (/^Q:/.test(z)) {
+      if (ohneKopf && /^[TCQ]:/.test(z)) {
+        continue;   // Titel, Komponist und Tempo stehen schon in den Leisten – spart eine Zeile
+      } else if (/^Q:/.test(z)) {
         tempoGesetzt = true;
         z = z.replace(/(\d+)\s*$/, (m, n) => String(Math.max(20, Math.round(Number(n) * faktor))));
-      } else if (ohneKopf && /^[TC]:/.test(z)) {
-        continue;   // Titel und Komponist stehen schon oben in der Leiste
       } else if (/^K:/.test(z)) {
         imKopf = false;
-        if (!tempoGesetzt) aus.push('Q:1/4=' + Math.round(100 * faktor));
+        if (!tempoGesetzt && !ohneKopf) aus.push('Q:1/4=' + Math.round(100 * faktor));
         if (bass && !/clef=/.test(z)) z += ' clef=bass';
       }
       aus.push(z);
       continue;
     }
     if (/^K:/.test(z) && bass && !/clef=/.test(z)) z += ' clef=bass';
+    // Liedtext: jedes Wortende bekommt ein geschütztes Leerzeichen (~). abcjs hält
+    // Silben sonst so knapp zusammen, dass Wörter optisch verschmelzen („chenklein“).
+    if (ohneKopf && /^w:/.test(z)) z = 'w:' + z.slice(2).replace(/([^\s_\-*|~])(?=\s|$)/g, '$1~');
     // Akkordsymbole ("F", "C7", "Bb" …) entfernen, Liedtext-Zeilen nicht anfassen
     if (!akkorde && !/^[A-Za-z]:/.test(z)) z = z.replace(/"[A-G][^"]*"/g, '');
     aus.push(z);
@@ -421,29 +425,21 @@ async function zeichneNoten() {
   zeigeSeite(0);
 }
 
-function zeichneAbc() {
-  if (!window.ABCJS) throw new Error('abcjs fehlt (keine Internetverbindung?)');
-  const inst = INSTRUMENTE[einst.instrument];
-  const ziel = notenEl();
-  const breite = ziel.clientWidth;
-  const scale = GROESSEN[einst.groesse];
+/** Zeichnet das Lied einmal in einer bestimmten Größe (losgelöst vom Bildschirm)
+ *  und liefert die einzelnen Notenzeilen samt Höhe zurück. */
+function rendereAbc(ziel, abc, inst, breite, scale, dichte) {
   const staffwidth = Math.max(220, Math.floor(breite / scale) - 40);
-  const abc = bereiteAbc(aktuell.abc, {
-    bass: inst.bassschluessel,
-    akkorde: !!(inst.akkordeMoeglich && einst.akkorde),
-    tempo: einst.tempo,
-    ohneKopf: true
-  });
   const behaelter = el('div');
-  ziel.append(behaelter);
-  anzeigeObj = ABCJS.renderAbc(behaelter, abc, {
+  ziel.append(behaelter);   // zum Messen muss es kurz im Dokument sein
+  const tune = ABCJS.renderAbc(behaelter, abc, {
     visualTranspose: inst.visualTranspose,
     staffwidth,
-    wrap: { minSpacing: 1.7, maxSpacing: 2.6, preferredMeasuresPerLine: 4 },
+    // Auf breiten Bildschirmen mehr Takte pro Zeile → weniger Zeilen
+    wrap: dichte ? { minSpacing: dichte, maxSpacing: 2.6, preferredMeasuresPerLine: Math.max(4, Math.round(staffwidth / 170)) } : undefined,
     oneSvgPerLine: true,
     add_classes: true,
-    paddingtop: 4,
-    paddingbottom: 4,
+    paddingtop: 2,
+    paddingbottom: 2,
     paddingleft: 12,
     paddingright: 12,
     format: {
@@ -454,12 +450,25 @@ function zeichneAbc() {
     }
   })[0];
 
-  // Jede Notenzeile ist ein eigenes SVG – daraus werden Seiten gebaut,
-  // die genau auf den Bildschirm passen (keine halb abgeschnittenen Zeilen).
-  const hoehe = ziel.clientHeight - 16;
-  const bloecke = [];
+  // Gut lesbar? Liedsilben bzw. Akkordsymbole einer Zeile dürfen sich nicht berühren.
+  let kollision = false;
   for (const svg of behaelter.querySelectorAll('svg')) {
-    // Vergrößern über die Darstellungsgröße (viewBox bleibt) – gestochen scharf
+    for (const art of ['.abcjs-lyric', '.abcjs-chord']) {
+      const kaesten = [...svg.querySelectorAll(art)].map((t) => t.getBBox()).filter((b) => b.width > 0)
+        .sort((a, b) => (Math.round(a.y) - Math.round(b.y)) || (a.x - b.x));
+      for (let i = 1; i < kaesten.length && !kollision; i++) {
+        const a = kaesten[i - 1], b = kaesten[i];
+        if (Math.abs(a.y - b.y) < 3 && b.x < a.x + a.width + 0.5) kollision = true;
+      }
+    }
+    if (kollision) break;
+  }
+  behaelter.remove();
+
+  // Jede Notenzeile ist ein eigenes SVG; vergrößert wird über die Darstellungsgröße
+  // (viewBox bleibt), das bleibt gestochen scharf.
+  const bloecke = [], masse = [];
+  for (const svg of behaelter.querySelectorAll('svg')) {
     const w = parseFloat(svg.getAttribute('width')) * scale;
     const h = parseFloat(svg.getAttribute('height')) * scale;
     svg.setAttribute('width', w);
@@ -468,9 +477,59 @@ function zeichneAbc() {
     svg.style.height = h + 'px';
     if (svg.parentElement !== behaelter) svg.parentElement.style.height = h + 'px';
     const block = svg.parentElement === behaelter ? svg : svg.parentElement;
-    if (!bloecke.includes(block)) bloecke.push(block);
+    if (!bloecke.includes(block)) { bloecke.push(block); masse.push(h); }
   }
-  const masse = bloecke.map((b) => b.getBoundingClientRect().height);
+  return { tune, bloecke, masse, scale, kollision };
+}
+
+/** Wie viele Bildschirmseiten ergeben Notenzeilen dieser Höhen? */
+function zaehleSeiten(masse, hoehe) {
+  let anzahl = 0, belegt = 0;
+  for (const h of masse) {
+    if (anzahl === 0 || (belegt + h > hoehe && belegt > 0)) { anzahl++; belegt = 0; }
+    belegt += h;
+  }
+  return Math.max(1, anzahl);
+}
+
+function zeichneAbc() {
+  if (!window.ABCJS) throw new Error('abcjs fehlt (keine Internetverbindung?)');
+  const inst = INSTRUMENTE[einst.instrument];
+  const ziel = notenEl();
+  const breite = ziel.clientWidth;
+  const hoehe = ziel.clientHeight - 16;
+  const abc = bereiteAbc(aktuell.abc, {
+    bass: inst.bassschluessel,
+    akkorde: !!(inst.akkordeMoeglich && einst.akkorde),
+    tempo: einst.tempo,
+    ohneKopf: true
+  });
+
+  // Automatisch einpassen: mit der eingestellten Größe beginnen und so lange
+  // etwas verkleinern, bis das ganze Lied auf eine Seite passt – aber nie
+  // kleiner als MIN_SKALA, damit es gut lesbar bleibt. Je Größe zuerst die
+  // Zeilen aus der Notendatei (4 Takte), sonst abcjs selbst umbrechen lassen.
+  // Eine Variante zählt nur, wenn sich kein Liedtext und kein Akkord überlappt.
+  // Lange Stücke, die nie ganz passen, bekommen die Größe mit den wenigsten Seiten.
+  const groesste = GROESSEN[einst.groesse];
+  const kleinste = Math.min(groesste, MIN_SKALA);
+  let bester = null;
+  // Große Schritte oben, feine Schritte kurz vor der Mindestgröße
+  const stufen = [];
+  for (let s = groesste; s > 1.25; s -= 0.1) stufen.push(s);
+  for (const s of [1.25, 1.2, 1.15, 1.1, 1.05]) if (s <= groesste && s >= kleinste - 0.001) stufen.push(s);
+  suche: for (const scale of stufen) {
+    for (const dichte of [null, 1.7, 2.2]) {
+      const versuch = rendereAbc(ziel, abc, inst, breite, scale, dichte);
+      if (versuch.kollision) continue;
+      versuch.anzahl = zaehleSeiten(versuch.masse, hoehe);
+      if (!bester || versuch.anzahl < bester.anzahl) bester = versuch;
+      if (versuch.anzahl === 1) break suche;
+    }
+  }
+  if (!bester) bester = rendereAbc(ziel, abc, inst, breite, kleinste, 2.2);
+  anzeigeObj = bester.tune;
+  const { bloecke, masse } = bester;
   let seite = null, belegt = 0;
   bloecke.forEach((block, i) => {
     if (!seite || (belegt + masse[i] > hoehe && belegt > 0)) {
@@ -548,7 +607,8 @@ function zeigeSeite(i) {
     berechneSeiten();
     notenEl().scrollTop = aktSeite * blaetterSchritt();
   }
-  $('#seiten-anzeige').textContent = seitenZahl > 1 ? `Seite ${aktSeite + 1} / ${seitenZahl}` : '';
+  $('#seiten-anzeige').textContent = `Seite ${aktSeite + 1} / ${seitenZahl}`;
+  $('#seiten-anzeige').hidden = seitenZahl <= 1;
   $('#blatt-zurueck').disabled = aktSeite <= 0;
   $('#blatt-vor').disabled = aktSeite >= seitenZahl - 1;
 }
@@ -610,7 +670,9 @@ async function abspielen() {
 
     // Mitlaufende Markierung in den angezeigten Noten, blättert automatisch um.
     if (anzeigeObj && modus === 'abc') {
+      // Die Anzeige hat keine Tempoangabe → Tempo der klingenden Fassung übernehmen
       zeitgeber = new ABCJS.TimingCallbacks(anzeigeObj, {
+        qpm: klangObj.getBpm(),
         eventCallback: (ereignis) => {
           entferneMarkierung();
           if (!ereignis) { setTimeout(stoppeWiedergabe, 600); return; }
