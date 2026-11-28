@@ -4,7 +4,7 @@
 const CACHE = 'noten-app-v1';
 const KERN = [
   './', 'index.html', 'css/style.css', 'js/app.js', 'manifest.webmanifest',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'lieder/lieder.json',
+  'icons/icon.svg', 'icons/klarinette.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'lieder/lieder.json',
   'https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js'
 ];
 

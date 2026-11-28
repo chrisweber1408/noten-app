@@ -15,7 +15,7 @@ const INSTRUMENTE = {
     hinweis: 'Bassschlüssel · klingende Tonhöhe'
   },
   klarinette: {
-    name: 'Klarinette', icon: '🎷',
+    name: 'Klarinette', icon: '<img class="instr-icon" src="icons/klarinette.svg" alt="">',
     visualTranspose: 2,     // Klarinette in B: einen Ganzton höher notiert
     bassschluessel: false,
     midiTranspose: 0,       // beim Anhören klingt es wie gespielt (klingend)
@@ -343,7 +343,7 @@ function aktualisiereKopfzeile() {
   $('#ansicht-info').textContent = istAbc
     ? [aktuell.info, inst.hinweis].filter(Boolean).join(' · ')
     : (aktuell.info || '') + ' · eigene Noten (ohne Umrechnung)';
-  $('#ansicht-instrument').textContent = inst.icon + ' ' + inst.name;
+  $('#ansicht-instrument').innerHTML = inst.icon + ' ' + inst.name;   // feste Werte aus INSTRUMENTE
   $('#ansicht-instrument').hidden = !istAbc;
   const akk = $('#akkorde-knopf');
   akk.hidden = !(istAbc && inst.akkordeMoeglich);
