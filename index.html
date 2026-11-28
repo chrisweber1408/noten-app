@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Notenständer</title>
   <meta name="description" content="Digitaler Notenständer für Posaune, Klarinette und Keyboard">
-  <meta name="theme-color" content="#1f4e79">
+  <meta name="theme-color" content="#2353a3">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -22,7 +22,13 @@
   <!-- ============ LIEDERLISTE ============ -->
   <section id="liste" class="ansicht">
     <header class="kopf">
-      <h1>🎵 Mein Notenständer</h1>
+      <div class="marke">
+        <img class="logo" src="icons/icon.svg" alt="">
+        <div>
+          <h1>Mein Notenständer</h1>
+          <p id="untertitel" class="untertitel"></p>
+        </div>
+      </div>
       <div class="instrumente" role="radiogroup" aria-label="Instrument wählen">
         <button class="instrument" data-instrument="posaune" role="radio">🎺<span>Posaune</span></button>
         <button class="instrument" data-instrument="klarinette" role="radio"><img class="instr-icon" src="icons/klarinette.svg" alt=""><span>Klarinette</span></button>
@@ -31,7 +37,7 @@
     </header>
 
     <div class="suchzeile">
-      <input id="suche" type="search" placeholder="🔍 Lied suchen …" autocomplete="off" aria-label="Lied suchen">
+      <input id="suche" type="search" placeholder="Lied suchen …" autocomplete="off" aria-label="Lied suchen">
       <button id="import-knopf" class="knopf zweitrangig">＋ Eigene Noten</button>
       <input id="import-datei" type="file" accept="application/pdf,image/*,.abc,text/plain" hidden>
     </div>

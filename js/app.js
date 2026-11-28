@@ -186,8 +186,16 @@ function zeichneKategorien() {
       class: 'kategorie' + (k === einst.kategorie ? ' gewaehlt' : ''),
       'aria-pressed': k === einst.kategorie ? 'true' : 'false',
       onclick: () => { einst.kategorie = k; speichereEinstellungen(); zeichneKategorien(); zeichneListe(); }
-    }, k));
+    }, KATEGORIE_SYMBOL[k] ? KATEGORIE_SYMBOL[k] + ' ' + k : k));
   }
+}
+
+// Kleine Symbole für Kategorien (Knöpfe und Liederkarten)
+const KATEGORIE_SYMBOL = {
+  'Weihnachten': '🎄', 'Volkslieder': '🌿', 'Klassik': '🎻', 'Einsteiger': '🌱', 'Eigene Noten': '📄'
+};
+function hauptKategorie(lied) {
+  return (lied.kategorien || []).find((k) => k !== 'Einsteiger') || (lied.kategorien || [])[0] || '';
 }
 
 function zeichneListe() {
@@ -202,12 +210,17 @@ function zeichneListe() {
   liste.innerHTML = '';
   for (const lied of eintraege) {
     const fav = favoriten.has(lied.id);
+    const haupt = hauptKategorie(lied);
+    const info = el('span', { class: 'info' }, lied.info || '');
+    if ((lied.kategorien || []).includes('Einsteiger')) info.append(el('span', { class: 'etikett' }, 'Einsteiger'));
     const karte = el('div', { class: 'lied' },
       el('button', { class: 'karte', onclick: () => oeffneLied(lied) },
-        el('span', { class: 'titel' }, lied.titel),
-        el('span', { class: 'info' }, lied.info || '')),
+        el('span', { class: 'abzeichen', 'data-kategorie': haupt, 'aria-hidden': 'true' }, KATEGORIE_SYMBOL[haupt] || '🎵'),
+        el('span', { class: 'text' },
+          el('span', { class: 'titel' }, lied.titel),
+          info)),
       el('button', {
-        class: 'stern-klein',
+        class: 'stern-klein' + (fav ? ' an' : ''),
         title: fav ? 'Aus Favoriten entfernen' : 'Als Favorit merken',
         'aria-label': fav ? 'Aus Favoriten entfernen' : 'Als Favorit merken',
         onclick: () => { schalteFavorit(lied); zeichneListe(); }
@@ -229,6 +242,10 @@ function zeichneListe() {
 
   const leer = $('#leer');
   leer.hidden = eintraege.length > 0;
+  const gesamt = lieder.length + eigene.length;
+  $('#untertitel').textContent = eintraege.length === gesamt
+    ? `${gesamt} Lieder – Instrument wählen, Lied antippen, spielen.`
+    : `${eintraege.length} von ${gesamt} Liedern`;
   if (!eintraege.length) {
     leer.textContent = k === KATEGORIE_FAV && !suche
       ? 'Noch keine Favoriten. Tippe bei einem Lied auf den Stern ☆.'
@@ -805,7 +822,7 @@ function verbindeEreignisse() {
 
   // … oder Tastatur / Bluetooth-Blätterpedal (senden meist Pfeiltasten oder Bild-auf/ab)
   document.addEventListener('keydown', (e) => {
-    if (!aktuell || $('#ansicht').hidden || e.target.matches('input, textarea')) return;
+    if (!aktuell || $('#ansicht').hidden || e.target.matches('input, textarea') || $('#instrument-dialog').open) return;
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); blaettere(1); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); blaettere(-1); }
     else if (e.key === 'Escape') $('#zurueck').click();
