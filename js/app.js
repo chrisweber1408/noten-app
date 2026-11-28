@@ -470,6 +470,8 @@ function rendereAbc(ziel, abc, inst, breite, scale, dichte) {
   // Gut lesbar? Liedsilben bzw. Akkordsymbole einer Zeile dürfen sich nicht berühren.
   let kollision = false;
   for (const svg of behaelter.querySelectorAll('svg')) {
+    // Passt die Zeile nicht in die Breite, macht abcjs sie breiter als den Bildschirm
+    if (parseFloat(svg.getAttribute('width')) * scale > breite + 1) { kollision = true; break; }
     for (const art of ['.abcjs-lyric', '.abcjs-chord']) {
       const kaesten = [...svg.querySelectorAll(art)].map((t) => t.getBBox()).filter((b) => b.width > 0)
         .sort((a, b) => (Math.round(a.y) - Math.round(b.y)) || (a.x - b.x));
@@ -536,7 +538,7 @@ function zeichneAbc() {
   for (let s = groesste; s > 1.25; s -= 0.1) stufen.push(s);
   for (const s of [1.25, 1.2, 1.15, 1.1, 1.05]) if (s <= groesste && s >= kleinste - 0.001) stufen.push(s);
   suche: for (const scale of stufen) {
-    for (const dichte of [null, 1.7, 2.2]) {
+    for (const dichte of [null, 1.0, 1.4, 1.7, 2.2]) {
       const versuch = rendereAbc(ziel, abc, inst, breite, scale, dichte);
       if (versuch.kollision) continue;
       versuch.anzahl = zaehleSeiten(versuch.masse, hoehe);
